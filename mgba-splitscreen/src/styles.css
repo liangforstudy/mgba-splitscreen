@@ -963,6 +963,8 @@ body.ui-hidden .screen-container {
   }
   .brand { display: none; }
   .menu-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 8px;

@@ -12,6 +12,7 @@
   const phone = () => matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
   // ---- Menu sheet ----
+  const setMbh = () => document.documentElement.style.setProperty('--mbh', bar.getBoundingClientRect().bottom + 'px');
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'menu-toggle';
@@ -34,6 +35,7 @@
     }
   }
   function setOpen(on) {
+    setMbh();
     document.body.classList.toggle('menu-open', on);
     toggle.setAttribute('aria-expanded', String(on));
     if (!on) menus.forEach((m) => m.removeAttribute('open'));
@@ -54,8 +56,10 @@
   });
 
   // ---- Bottom edge of the top bar, for the CSS ----
-  const setMbh = () => root.style.setProperty('--mbh', bar.getBoundingClientRect().bottom + 'px');
-  new ResizeObserver(setMbh).observe(document.body);
+  const ro = new ResizeObserver(setMbh);
+  ro.observe(bar);
+  const note = document.getElementById('hosted-note');
+  if (note) { ro.observe(note); new MutationObserver(setMbh).observe(note, { attributes: true }); }
 
   // ---- Screens / touch pad split ----
   const pad = document.getElementById('touch-controls');
