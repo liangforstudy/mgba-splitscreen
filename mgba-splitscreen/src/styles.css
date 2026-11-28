@@ -940,46 +940,122 @@ body.ui-hidden .screen-container {
 .online-qr-actions button:hover { border-color: #24c8db; background: #1a6b77; }
 .online-qr-actions #online-qr-close { background: #1a6b77; border-color: #1a6b77; }
 
-/* ---- Phone / narrow-screen menubar (liangforstudy fork) ----
-   The bar holds 9 menus, which overflow a phone screen. On narrow or touch
-   screens the bar wraps onto extra rows (a sideways-scrolling bar hides the
-   menus on iOS Safari), clears the iOS status bar, uses 44px touch targets
-   (Apple HIG), and menus open as a full-width panel under the bar that
-   scrolls if it is taller than the screen. */
+/* ---- Phone layout (liangforstudy fork) ----
+   Narrow/touch screens get:
+   1. A one-row top bar: "Menu" button + status. The 9 menus live in a sheet
+      that drops down from it, each menu an accordion row (no floating
+      panels, so nothing gets clipped by the game area).
+   2. When the touch pad is showing, a resizable split: game screens on top,
+      a 44px drag bar, touch pad below. Split % is saved (phone-layout.js).
+   All touch targets are at least 44px (Apple HIG). */
+.menu-toggle { display: none; }
+
 @media (max-width: 900px), (pointer: coarse) {
   .menubar {
     position: relative;
-    z-index: 200;
-    flex-wrap: wrap;
+    z-index: 300;
     height: auto;
-    min-height: 44px;
+    min-height: calc(44px + env(safe-area-inset-top));
     padding-top: env(safe-area-inset-top);
     padding-left: max(8px, env(safe-area-inset-left));
     padding-right: max(8px, env(safe-area-inset-right));
+    gap: 8px;
   }
-  .brand { flex: 0 0 auto; }
-  .menu { position: static; flex: 0 0 auto; }
-  .menu > summary {
-    min-height: 44px;
-    min-width: 44px;
+  .brand { display: none; }
+  .menu-toggle {
     display: flex;
     align-items: center;
-    padding: 0 12px;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #2c2c31;
+    color: #e0e0e0;
+    font: 600 16px system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
   }
-  .menu-items {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    min-width: 0;
-    max-height: 70vh;
-    max-height: 70dvh;
+  body.menu-open .menu-toggle { background: #24c8db; color: #06262a; }
+  .status { max-width: none; flex: 1 1 auto; min-width: 0; text-align: right; }
+  .solo-badge { margin-left: 0; }
+
+  /* The menus: hidden until the sheet is open, then a scrolling column. */
+  .menubar > .menu { display: none; }
+  .menu-sheet { display: none; }
+  body.menu-open .menu-sheet {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; right: 0;
+    top: var(--mbh, 44px);
+    max-height: calc(100dvh - var(--mbh, 44px) - 12px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    background: #1c1c1f;
+    border-bottom: 1px solid #333;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+    padding: 4px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+    z-index: 300;
   }
-  .menu-items button { min-height: 44px; }
+  .menu-sheet > .menu { display: block; position: static; border-bottom: 1px solid #2a2a2f; }
+  .menu-sheet > .menu:last-child { border-bottom: 0; }
+  .menu-sheet .menu > summary {
+    display: flex; align-items: center;
+    min-height: 48px; padding: 0 12px;
+    font-size: 16px;
+  }
+  .menu-sheet .menu > summary::after {
+    content: '\203A'; margin-left: auto; font-size: 22px; color: #777;
+    transition: transform .2s;
+  }
+  .menu-sheet .menu[open] > summary::after { transform: rotate(90deg); }
+  .menu-sheet .menu-items {
+    position: static;
+    min-width: 0;
+    box-shadow: none;
+    border: 0;
+    background: #242429;
+    margin: 0 0 8px;
+  }
+  .menu-items button { min-height: 44px; font-size: 16px; }
   .menu-items select,
   .menu-items input { min-height: 44px; font-size: 16px; }
   .menu-note { white-space: normal; }
+  .online-slot-label { font-size: 0.85rem; }
+
+  /* Resizable split between game screens and the touch pad. */
+  .split-bar { display: none; }
+  html.phone-split .screen-container {
+    flex: 0 0 auto;
+    height: calc(var(--sp, 50dvh) - var(--mbh, 44px));
+  }
+  html.phone-split .split-bar {
+    display: block;
+    position: fixed;
+    left: 0; right: 0;
+    top: var(--sp, 50dvh);
+    height: 44px;
+    z-index: 260;
+    background: #17171a;
+    border-top: 1px solid #2a2e3a;
+    border-bottom: 1px solid #2a2e3a;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  html.phone-split .split-bar::before {
+    content: '';
+    position: absolute; left: 50%; top: 50%;
+    width: 36px; height: 4px; margin: -2px 0 0 -18px;
+    border-radius: 2px; background: #6b7286;
+  }
+  html.phone-split .split-bar.dragging::before { background: #3a8ee8; }
+  html.phone-split .touch-controls {
+    top: calc(var(--sp, 50dvh) + 44px);
+    bottom: 0;
+    background: #0f0f12;
+    justify-content: center;
+  }
 }
