@@ -941,27 +941,22 @@ body.ui-hidden .screen-container {
 .online-qr-actions #online-qr-close { background: #1a6b77; border-color: #1a6b77; }
 
 /* ---- Phone / narrow-screen menubar (liangforstudy fork) ----
-   The bar holds 9 menus, which overflow a phone screen with no way to reach
-   the rest. On narrow or touch screens: the bar swipes sideways, sits below
-   the iOS status bar, uses 44px touch targets (Apple HIG), and menus open as
-   a full-width panel under the bar that scrolls if it is taller than the
-   screen. position:fixed lets the panel escape the bar's horizontal scroll
-   clipping. */
+   The bar holds 9 menus, which overflow a phone screen. On narrow or touch
+   screens the bar wraps onto extra rows (a sideways-scrolling bar hides the
+   menus on iOS Safari), clears the iOS status bar, uses 44px touch targets
+   (Apple HIG), and menus open as a full-width panel under the bar that
+   scrolls if it is taller than the screen. */
 @media (max-width: 900px), (pointer: coarse) {
   .menubar {
+    position: relative;
+    z-index: 200;
+    flex-wrap: wrap;
     height: auto;
     min-height: 44px;
     padding-top: env(safe-area-inset-top);
     padding-left: max(8px, env(safe-area-inset-left));
     padding-right: max(8px, env(safe-area-inset-right));
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    touch-action: pan-x;
   }
-  .menubar::-webkit-scrollbar { display: none; }
   .brand { flex: 0 0 auto; }
   .menu { position: static; flex: 0 0 auto; }
   .menu > summary {
@@ -972,16 +967,16 @@ body.ui-hidden .screen-container {
     padding: 0 12px;
   }
   .menu-items {
-    position: fixed;
-    top: calc(44px + env(safe-area-inset-top) + 2px);
+    position: absolute;
+    top: calc(100% + 2px);
     left: max(8px, env(safe-area-inset-left));
     right: max(8px, env(safe-area-inset-right));
     min-width: 0;
-    max-height: calc(100dvh - 44px - env(safe-area-inset-top) - 16px);
+    max-height: 70vh;
+    max-height: 70dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    touch-action: pan-y;
   }
   .menu-items button { min-height: 44px; }
   .menu-items select,
