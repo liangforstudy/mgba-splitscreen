@@ -1,6 +1,6 @@
 # mgba-splitscreen
 
-> ## 🕹️ [Try it in your browser — no install](https://spuds0588.github.io/mgba-splitscreen/)
+> ## 🕹️ [Try it in your browser — no install](https://liangforstudy.github.io/mgba-splitscreen/)
 >
 > The full emulator runs in-browser via WebAssembly: pick a ROM, choose 1–4 linked
 > players, and play. (A ROM is required to play; use the **Games Library** or
