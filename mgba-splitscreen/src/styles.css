@@ -1028,9 +1028,10 @@ body.ui-hidden .screen-container {
   .menu-note { white-space: normal; }
   .online-slot-label { font-size: 0.85rem; }
 
-  /* Resizable split between game screens and the touch pad. */
+  /* Resizable split between game screens and the touch pad. The doubled class
+     outranks upstream's fixed 50/50 portrait split (body:has(...)). */
   .split-bar { display: none; }
-  html.phone-split .screen-container {
+  html.phone-split.phone-split body .screen-container {
     flex: 0 0 auto;
     height: calc(var(--sp, 50dvh) - var(--mbh, 44px));
   }
@@ -1054,9 +1055,10 @@ body.ui-hidden .screen-container {
     border-radius: 2px; background: #6b7286;
   }
   html.phone-split .split-bar.dragging::before { background: #3a8ee8; }
-  html.phone-split .touch-controls {
+  html.phone-split.phone-split body .touch-controls {
     top: calc(var(--sp, 50dvh) + 44px);
     bottom: 0;
+    height: auto;
     background: #0f0f12;
     justify-content: center;
   }

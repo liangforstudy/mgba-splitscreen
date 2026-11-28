@@ -75,7 +75,10 @@
     if (s >= 15 && s <= 85) pct = s;
   } catch (e) {}
   const kick = () => dispatchEvent(new Event('resize'));
-  const setPct = (p) => root.style.setProperty('--sp', p + 'dvh');
+  // Keep at least PAD_MIN px for the touch pad so no buttons get cut off.
+  const PAD_MIN = 330;
+  const maxPct = () => Math.max(15, Math.min(85, ((innerHeight - 44 - PAD_MIN) / innerHeight) * 100));
+  const setPct = (p) => root.style.setProperty('--sp', Math.min(p, maxPct()) + 'dvh');
   setPct(pct);
 
   function updateSplit() {
@@ -96,7 +99,7 @@
   });
   split.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    pct = Math.max(15, Math.min(85, ((e.clientY - 22) / innerHeight) * 100));
+    pct = Math.max(15, Math.min(maxPct(), ((e.clientY - 22) / innerHeight) * 100));
     setPct(pct);
     kick();
   });
@@ -113,6 +116,7 @@
   function onResize(e) {
     if (e && !e.isTrusted) return;
     if (phone() !== wasPhone) { wasPhone = phone(); place(); }
+    setPct(pct);
     updateSplit();
     setMbh();
   }
